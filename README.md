@@ -2,7 +2,7 @@
 
 Transforme une vieille tablette Android en panneau de touches pour piloter un PC Windows ou Linux, par câble USB ou par le réseau.
 
-**[Essayer la démo dans le navigateur](https://papyoctet.github.io/softdeck/demo/)** · **[Télécharger](https://github.com/papyoctet/softdeck/releases/latest)** · [Page du projet](https://papyoctet.github.io/softdeck/)
+**[Essayer la démo dans le navigateur](https://papyoctet.github.io/softdeck/demo/)** · **Télécharger : [Windows](https://github.com/papyoctet/softdeck/raw/main/telechargements/SoftDeck.exe), [Linux](https://github.com/papyoctet/softdeck/raw/main/telechargements/softdeck-linux), [appli Android seule](https://github.com/papyoctet/softdeck/raw/main/telechargements/SoftDeck.apk)** · [Page du projet](https://papyoctet.github.io/softdeck/)
 
 ![Les 32 touches sur la tablette](docs/img/tablette.png)
 
@@ -30,7 +30,7 @@ L'appli Android demande Android 5.0 ou plus.
 
 ## Installer sur le PC
 
-Les fichiers sont dans la [dernière version](https://github.com/papyoctet/softdeck/releases/latest).
+Les programmes sont dans le dossier [telechargements](telechargements), avec leurs empreintes SHA-256. L'appli Android est déjà incluse dans chacun.
 
 **Windows** : range `SoftDeck.exe` dans un dossier fixe et lance-le. Il n'est pas signé, donc Windows peut afficher un avertissement. À la question du pare-feu, autorise seulement les réseaux privés (inutile si tu n'utilises que le câble).
 
