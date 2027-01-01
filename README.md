@@ -26,7 +26,7 @@ Transforme une vieille tablette Android en panneau de touches pour piloter un PC
 |---|---|
 | Windows 11 | Testé |
 | Tablette Android 8.1, en USB et en Wi-Fi | Testé |
-| Bazzite (KDE) | Testé |
+| Bazzite (KDE) | Testé avec la version 1.3 |
 | Autres Linux | Pas encore testés, les retours sont bienvenus |
 
 L'appli Android demande Android 5.0 ou plus.
@@ -69,7 +69,7 @@ L'éditeur s'ouvre dans le navigateur. On le retrouve par l'icône près de l'ho
 - **Changer de PC** : exporte tes touches depuis les Réglages, puis importe-les sur l'autre PC.
 - **Recharge** : sur le port USB d'un PC, une vieille tablette peut ne se recharger qu'écran éteint. SoftDeck éteint donc l'écran quand le PC ne sert plus, et le rallume à ton retour. Sous Linux, il affiche seulement l'heure sur fond noir : l'écran ne s'éteint complètement que lorsque SoftDeck ou le PC est arrêté.
 - **Températures** : celle du processeur n'est lue que sous Linux. Celle de la carte graphique l'est aussi sous Windows avec une NVIDIA.
-- **Câble bloqué** : sur certaines tablettes, le débogage USB cesse parfois de répondre. SoftDeck passe alors sur le réseau, puis l'appli relance le débogage USB au bout de 30 secondes environ. Cette relance a été testée sur une tablette simulée, pas encore sur une vraie.
+- **Câble bloqué** : sur certaines tablettes, le débogage USB cesse parfois de répondre. SoftDeck passe alors sur le réseau, puis l'appli relance le débogage USB au bout de 30 secondes environ. Il faut que la tablette ait aussi le Wi-Fi et que l'appli ait été installée par câble depuis l'éditeur. Essai réussi sur une vraie tablette, avec une coupure provoquée exprès.
 
 ## Sécurité
 
