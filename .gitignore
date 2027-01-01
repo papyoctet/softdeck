@@ -1,0 +1,4 @@
+dist/
+perso/
+*.jks
+*.keystore

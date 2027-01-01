@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoftDeck, mes touches</title>
+<link rel="stylesheet" href="font.css"><link rel="stylesheet" href="tile.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{--ln:#24304f;--pn:#0e1528;--in:#070b16;--ac:#4d8dff;background:#090e1c;color:#e9eefb;font:500 16px/1.4 Barlow,"Segoe UI",sans-serif;height:100vh;display:grid;grid-template:auto 1fr/1fr 370px;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:#151e36;border-radius:9px;padding:7px 13px}
+button:hover{background:#1d2947}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.k:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.p{background:var(--ac);border-color:var(--ac);color:#04102b;font-weight:600}button.p:hover{background:#74a6ff}
+button.x{color:#ff8595}button:disabled{opacity:.45;cursor:default}
+header{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--ln);background:var(--pn)}
+h1{font-size:21px;font-weight:600;margin-right:8px}
+.sp{flex:1}
+#saved{color:#8d9bbb;font-size:15px;min-width:8em;text-align:right}
+#stat{display:flex;align-items:center;gap:8px;border-radius:9px}
+#stat i{width:9px;height:9px;border-radius:50%;background:#ff5468}#stat.ok i{background:#2fd27a}#stat.ask i{background:#ffb02e}
+main{padding:18px 22px;display:flex;flex-direction:column;min-width:0;min-height:0}
+#tabs{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+#tabs .a{border-color:var(--ac);background:#1a2a50}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#screen{border-radius:22px;border:10px solid #020409;box-shadow:0 0 0 1px var(--ln);background:linear-gradient(170deg,var(--bg2),var(--bg) 60%);padding:14px}
+#grid{width:100%;height:100%}
+#grid .k{cursor:pointer;border-radius:var(--r)}#grid .sel{outline:3px solid var(--ac);outline-offset:3px}
+#grid .over{outline:3px dashed #ffb02e;outline-offset:2px}
+#grid .none{display:flex;align-items:center;justify-content:center;color:#5b6a8e;font-size:26px}#grid .none:after{content:"+";opacity:0}#grid .none:hover:after{opacity:1}
+#look{display:flex;gap:18px;align-items:center;margin-top:14px;color:#8d9bbb;flex-wrap:wrap}#look label{display:flex;gap:8px;align-items:center}
+aside{border-left:1px solid var(--ln);background:var(--pn);overflow:auto;padding:18px 20px}
+aside h2,dialog h2{font-size:18px;font-weight:600;margin-bottom:12px}
+.fl{display:block;margin-bottom:14px}.fl>span{display:block;color:#8d9bbb;font-size:15px;margin-bottom:4px}
+input,select,textarea{width:100%;background:var(--in);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
+#look select,#look input{width:auto}input[type=number]{width:76px!important}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:none}.row>.g{flex:1;min-width:0;width:auto}
+.hint{color:#8d9bbb;font-size:15px;margin:-6px 0 14px}
+#sw{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;align-items:center}#sw button{width:28px;height:28px;border-radius:50%;padding:0;border:2px solid transparent}#sw .a{border-color:#fff}
+#sw input{width:38px;height:30px;padding:2px}
+#icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;max-height:230px;overflow:auto;margin:8px 0 14px}
+#icons button{padding:8px;aspect-ratio:1;border-color:transparent}#icons svg{width:100%;height:100%;display:block}#icons .a{border-color:var(--ac)}
+#list{max-height:300px;overflow:auto;border:1px solid var(--ln);border-radius:9px;margin:8px 0 14px}
+#list button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#list button:hover{background:#1d2947}
+#list b{display:block;padding:8px 12px 3px;color:#8d9bbb;font-weight:500;font-size:14px}
+dialog{border:1px solid var(--ln);border-radius:16px;background:var(--pn);color:inherit;padding:24px;width:min(620px,92vw);max-height:88vh;margin:auto}dialog::backdrop{background:rgba(2,4,9,.7)}
+dialog section{border-top:1px solid var(--ln);padding:16px 0}dialog section:first-of-type{border:0;padding-top:0}dialog p{color:#a9b5d1;margin:4px 0 10px;max-width:62ch}dialog h3{font-size:17px;font-weight:600}
+code{background:var(--in);padding:2px 7px;border-radius:6px;user-select:all;font:15px Consolas,monospace}
+.ask{border:1px solid #ffb02e;border-radius:11px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px}.ask strong{font-size:27px;letter-spacing:.06em}
+#msg{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#ff5468;color:#25030a;font-weight:600;padding:10px 18px;border-radius:10px;display:none;z-index:9;max-width:80vw}#msg.ok{background:#2fd27a;color:#04220f}
+@media(max-width:900px){body{grid-template:auto auto auto/1fr;height:auto;overflow:auto}header{grid-column:1;flex-wrap:wrap}aside{border-left:0;border-top:1px solid var(--ln)}#stage{min-height:56vw}}
+</style></head><body>
+<header><h1>SoftDeck</h1><button id="stat"><i></i><span>Tablette</span></button><span class="sp"></span><span id="saved" role="status"></span>
+<button id="undo" title="Ctrl+Z" disabled>Annuler</button><button id="more">Réglages</button></header>
+<main><div id="tabs"></div><div id="stage"><div id="screen"><div id="grid"></div></div></div>
+<div id="look"><label>Style <select id="theme"><option value="nuit">Nuit</option><option value="carbone">Carbone</option><option value="vif">Vif</option><option value="clair">Clair</option></select></label>
+<label>Colonnes <input id="cols" type="number" min="2" max="10"></label><label>Lignes <input id="rows" type="number" min="2" max="6"></label>
+<label>Veille après <input id="idle" type="number" min="0" max="240"> min (0 : jamais)</label></div></main>
+<aside id="side"></aside>
+<dialog id="dlg"></dialog><div id="msg" role="alert"></div>
+<script src="icons.js"></script><script src="tile.js"></script>
+<script>
+const $=s=>document.querySelector(s),H={'X-SoftDeck':'1','Content-Type':'application/json'};
+let deck,auto={},defaults,isWin,page=0,sel=-1,hist=[],status={},apps=null,timer;
+const COLORS=['#4d8dff','#2fc6e8','#2fd27a','#ffb02e','#ff7a3d','#ff5468','#ff6fae','#9a7bff','#8fa3c4','#e9eef7'];
+const TYPES={app:'Ouvrir une application',keys:'Raccourci clavier',url:'Ouvrir un site',text:'Écrire un texte',media:'Touche de musique',music:'Spotify avec pochette',volume:'Volume + ou −',mute:'Couper le son',mic:'Couper le micro',page:'Aller à une page',lock:'Verrouiller le PC',sleep:'Mettre en veille',airplane:'Mode avion',command:'Lancer une commande',stat:'Infos du PC (CPU, GPU…)',mix:'Curseur Discord / jeux',level:'Curseur de volume'};
+const START={app:['app-window','#4d8dff',''],keys:['keyboard','#8fa3c4','Raccourci'],url:['globe','#2fc6e8','Site'],text:['type','#ffb02e','Texte'],media:['play','#2fc6e8','Lecture',{value:'play'}],volume:['volume-2','#4d8dff','Volume +',{amount:4}],mute:['volume-2','#4d8dff','Son'],mic:['mic','#2fd27a','Micro'],page:['layers','#9a7bff','Page'],lock:['lock','#ff5468','Verrouiller'],sleep:['moon','#9a7bff','Veille'],airplane:['plane','#ff5468','Mode avion'],command:['terminal','#8fa3c4','Commande'],stat:['cpu','#4d8dff','CPU',{value:'cpu'},2,2],mix:['headphones','#6f7bff','Discord / Jeux',{value:'Discord'},4,1],level:['volume-2','#4d8dff','Volume',{},4,1],music:['si:spotify','#1ed760','Spotify',{},2,2]};
+async function api(p,b){const r=await fetch('/api/'+p,b===undefined?{headers:H}:{method:'POST',headers:H,body:JSON.stringify(b)});const j=await r.json().catch(()=>({error:'Réponse illisible'}));if(!r.ok)throw Error(j.error||'Erreur');return j}
+let mt;function msg(m,ok){const e=$('#msg');e.textContent=m;e.className=ok?'ok':'';e.style.display='block';clearTimeout(mt);mt=setTimeout(()=>e.style.display='none',ok?2500:6000)}
+function el(t,p={},...c){const e=Object.assign(document.createElement(t),p);e.append(...c);return e}
+const clone=o=>JSON.parse(JSON.stringify(o)),keys=()=>deck.pages[page].keys,cur=()=>sel>=0?keys()[sel]:null,nid=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('');
+const DEMO={music:{title:'Titre en cours',artist:'Artiste',playing:true,app:'spotify'},prog:{p:83000,d:225000},vol:46,hasMic:true,cpu:23,ram:58,mix:0,hw:{gpu:41,gpuT:61,cpuT:-1,vu:3.2,vt:8,ru:9.3,rt:16,disks:[{n:'C:',f:412,t:931},{n:'D:',f:1240,t:1863},{n:'E:',f:88,t:465}],down:2.4e6,up:1.8e5}};
+for(let i=0;i<40;i++){const w=(a,b)=>Math.round(a+b*Math.sin(i/3)+b*.6*Math.sin(i*1.7));sample({cpu:w(24,9),ram:58,hw:{gpu:w(42,14),down:w(2e6,9e5),up:0}})}
+let last='';
+/* change(fn) : modifie, garde de quoi annuler, enregistre */
+function change(fn,merge){const now=Date.now();if(!(merge&&merge===last&&now-change.t<1200)){hist.push(clone(deck));if(hist.length>60)hist.shift()}last=merge||'';change.t=now;fn();$('#undo').disabled=false;draw();save()}
+function save(){$('#saved').textContent='Enregistrement…';clearTimeout(timer);timer=setTimeout(async()=>{try{await api('deck',deck);$('#saved').textContent='Enregistré';setTimeout(loadAuto,900)}catch(e){$('#saved').textContent='Non enregistré';msg('Non enregistré : '+e.message)}},350)}
+async function loadAuto(){try{auto=(await api('deck')).auto;draw()}catch(e){}}
+function undo(){if(!hist.length)return;deck=hist.pop();page=Math.min(page,deck.pages.length-1);last='';$('#undo').disabled=!hist.length;draw();side();save()}
+$('#undo').onclick=undo;
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}if(e.key==='Delete'&&cur()&&document.activeElement.closest('#grid'))drop()});
+function drop(){change(()=>keys()[sel]=null);side()}
+
+function draw(){
+ const t=$('#tabs');t.textContent='';
+ deck.pages.forEach((p,i)=>t.append(el('button',{textContent:p.name||'Page '+(i+1),className:i===page?'a':'',onclick:()=>{if(i===page)rename();else{page=i;sel=-1;draw();side()}},title:i===page?'Cliquer pour renommer':''})));
+ t.append(el('button',{textContent:'+ Page',onclick:()=>{change(()=>{deck.pages.push({id:nid(),name:'Page '+(deck.pages.length+1),keys:Array(deck.cols*deck.rows).fill(null)});page=deck.pages.length-1;sel=-1});side()}}));
+ if(deck.pages.length>1)t.append(el('span',{className:'sp'}),el('button',{className:'x',textContent:'Supprimer cette page',onclick:()=>{change(()=>{deck.pages.splice(page,1);page=0;sel=-1});side()}}));
+ for(const k of['theme','cols','rows','idle'])if(document.activeElement!==$('#'+k))$('#'+k).value=deck[k];
+ const s=$('#screen'),b=$('#stage').getBoundingClientRect(),r=1.6,w=Math.min(b.width,b.height*r);
+ s.className='th-'+deck.theme;s.style.width=w+'px';s.style.height=w/r+'px';
+ const g=$('#grid');g.className='grid';const f=document.activeElement&&document.activeElement.closest('#grid')?sel:-1;g.textContent='';
+ for(const pl of place(keys(),deck.cols,deck.rows).sort((a,b)=>a.i-b.i)){
+  const i=pl.i,k=pl.k,d=makeTile(k,deck,auto);put(d,pl,deck.cols);d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label',k?k.label||TYPES[k.action.type]:'Case vide '+(i+1));
+  if(k)paint(d,DEMO,deck,auto);if(i===sel)d.classList.add('sel');
+  d.onclick=()=>{sel=i;draw();side()};d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.onclick()}};
+  d.draggable=!!k;d.ondragstart=e=>{e.dataTransfer.setData('text/plain','k'+i);e.dataTransfer.effectAllowed='move'};
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{e.preventDefault();const m=/^k(\d+)$/.exec(e.dataTransfer.getData('text/plain'));if(!m||+m[1]===i){draw();return}change(()=>{const a=keys(),j=+m[1];[a[i],a[j]]=[a[j],a[i]];sel=i});side()};
+  g.append(d);if(i===f)d.focus();
+ }
+ sizeGrid(g,deck.cols,deck.rows,w-48,w/r-48);
+}
+/* Changer de page dans l'aperçu : doigt, pavé tactile ou touches Page préc./suiv. */
+function turn(n){const t=page+n;if(t<0||t>=deck.pages.length)return;page=t;sel=-1;draw();side();$('#grid').animate([{transform:'translateX('+n*60+'px)',opacity:.3},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'})}
+{const st=$('#stage');let x0=null,y0=0,acc=0,lock=0;
+ st.addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
+ st.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0?1:-1)},{passive:true});
+ st.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();const n=Date.now();if(n<lock)return;acc+=e.deltaX;if(Math.abs(acc)>80){turn(acc>0?1:-1);acc=0;lock=n+500}},{passive:false});
+ addEventListener('keydown',e=>{if(!deck||$('#dlg').open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='PageDown'){e.preventDefault();turn(1)}if(e.key==='PageUp'){e.preventDefault();turn(-1)}})}
+function rename(){const n=prompt2('Nom de la page',deck.pages[page].name,v=>change(()=>deck.pages[page].name=v.slice(0,40)))}
+function prompt2(t,v,f){const d=$('#dlg'),i=el('input',{value:v});d.textContent='';d.append(el('h2',{textContent:t}),el('form',{method:'dialog',onsubmit:()=>f(i.value.trim())},el('div',{className:'row'},Object.assign(i,{className:'g'}),el('button',{className:'p',textContent:'Renommer'}))));d.showModal();i.select()}
+/* Change le nombre de colonnes : chaque touche garde sa ligne et sa colonne si possible, les autres
+   vont dans une case vraiment libre, ou attendent hors grille qu'on l'agrandisse. */
+function recol(p,v){
+ const n=v*deck.rows,out=Array(n).fill(null),wait=[];
+ p.keys.forEach((k,i)=>{if(!k)return;const c=i%deck.cols,r=Math.floor(i/deck.cols);if(i<deck.cols*deck.rows&&c<v)out[r*v+c]=k;else wait.push(k)});
+ while(wait.length){const f=place(out,v,deck.rows).filter(x=>!x.k).sort((a,b)=>a.i-b.i)[0];if(!f)break;out[f.i]=wait.shift()}
+ p.keys=out.concat(wait);
+}
+for(const k of['cols','rows','idle'])$('#'+k).onchange=e=>{const v=Math.max(+e.target.min,Math.min(+e.target.max,Math.round(+e.target.value)||0));change(()=>{if(k==='cols')deck.pages.forEach(p=>recol(p,v));deck[k]=v;deck.pages.forEach(p=>{while(p.keys.length<deck.cols*deck.rows)p.keys.push(null)});sel=-1});side()};
+$('#theme').onchange=e=>change(()=>deck.theme=e.target.value);
+addEventListener('resize',()=>deck&&draw());
+
+function field(l,i){return el('label',{className:'fl'},el('span',{textContent:l}),i)}
+function side(){
+ const s=$('#side'),k=cur();s.textContent='';
+ if(sel<0){s.append(el('h2',{textContent:'Choisis une touche'}),el('p',{className:'hint',style:'margin:0',textContent:'Clique sur une touche pour la modifier, ou sur une case vide pour en ajouter une. Glisse une touche pour la déplacer.'}));return}
+ if(!k){
+  s.append(el('h2',{textContent:'Nouvelle touche'}));const b=el('div',{className:'row',style:'flex-direction:column'});
+  for(const t in TYPES)b.append(el('button',{textContent:TYPES[t],style:'text-align:left',onclick:()=>{const d=START[t];change(()=>keys()[sel]={id:nid(),label:d[2],icon:d[0],color:d[1],w:d[4]||1,h:d[5]||1,action:{type:t,...(d[3]||{})}});side()}}));
+  s.append(b);return;
+ }
+ const a=k.action,up=(f,m)=>change(f,m&&k.id+m),inp=(o,key,ph)=>el('input',{value:o[key]||'',placeholder:ph||'',spellcheck:false,oninput:e=>up(()=>o[key]=e.target.value,key)});
+ s.append(el('h2',{textContent:TYPES[a.type]||'Touche'}));
+ s.append(field('Nom affiché',inp(k,'label')));
+ if(a.type==='app')appFields(s,k,up,inp);
+ if(a.type==='keys'){const i=inp(a,'value','ctrl+maj+m');const b=el('button',{textContent:'Capturer',onclick:()=>{b.textContent='Appuie…';const h=e=>{e.preventDefault();e.stopPropagation();if(['Control','Shift','Alt','Meta','AltGraph'].includes(e.key))return;const n=[];if(e.ctrlKey)n.push('ctrl');if(e.altKey)n.push('alt');if(e.shiftKey)n.push('shift');if(e.metaKey)n.push('win');const z={' ':'space',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Escape:'esc','+':'plus'};n.push(z[e.key]||e.key.toLowerCase());i.value=n.join('+');up(()=>a.value=i.value);end()},end=()=>{removeEventListener('keydown',h,true);b.textContent='Capturer'};addEventListener('keydown',h,true);b.onblur=end}});i.className='g';s.append(field('Raccourci',el('div',{className:'row'},i,b)),el('p',{className:'hint',textContent:'Pour un raccourci avec la touche Windows, écris-le : win+d, win+shift+s…'}))}
+ if(a.type==='url')s.append(field('Adresse',inp(a,'value','https://…')));
+ if(a.type==='text')s.append(field('Texte à écrire',el('textarea',{value:a.value||'',oninput:e=>up(()=>a.value=e.target.value,'value')})));
+ if(a.type==='command')s.append(field('Commande',inp(a,'value')));
+ if(a.type==='media')s.append(field('Commande',pick({play:'Lecture ou pause',prev:'Piste précédente',next:'Piste suivante',stop:'Arrêter'},a.value,v=>up(()=>a.value=v))));
+ if(a.type==='volume')s.append(field('Changement à chaque appui, en %',el('input',{type:'number',min:-50,max:50,value:a.amount,onchange:e=>up(()=>a.amount=Math.max(-50,Math.min(50,+e.target.value||4)))})));
+ if(a.type==='music')s.append(el('p',{className:'hint',style:'margin-top:0',textContent:'Montre Spotify dès qu\'il est ouvert, sinon le lecteur en cours. Appuyer sur la pochette ouvre Spotify. Aucun compte à relier.'}));
+ if(a.type==='page')s.append(field('Page',pick(Object.fromEntries([['','Choisir…'],...deck.pages.map(p=>[p.id,p.name])]),a.value||'',v=>up(()=>a.value=v))));
+ if(a.type==='stat')s.append(field('Information',pick({cpu:'Processeur (CPU)',gpu:'Carte graphique (GPU)',ram:'Mémoire (RAM)',net:'Réseau',disk:'Tous les disques'},a.value,v=>{up(()=>{const n={cpu:'CPU',gpu:'GPU',ram:'RAM',net:'Réseau',disk:'Disques'};if(k.label===n[a.value])k.label=n[v];a.value=v});side()})));
+ if(a.type==='mix')s.append(field('À gauche : applis de discussion',inp(a,'value','Discord, TeamSpeak')),field('À droite : jeux',inp(a,'args','toutes les autres applis')),el('p',{className:'hint',textContent:'Vers la gauche, les jeux baissent. Vers la droite, Discord baisse. Au centre, chaque appli retrouve son volume. Laisse « À droite » vide pour toutes les autres applis, musique comprise.'}));
+ const size=(l,p,n)=>field(l,pick(Object.fromEntries(Array.from({length:n},(_,i)=>[i+1,i+1])),String(k[p]||1),v=>{up(()=>k[p]=+v);side()}));
+ const sz=el('div',{className:'row'},size('Largeur, en cases','w',deck.cols),size('Hauteur, en cases','h',deck.rows));[...sz.children].forEach(x=>x.classList.add('g'));s.append(sz);
+ {const pl=place(keys(),deck.cols,deck.rows).find(x=>x.i===sel);if(pl&&(pl.w<(k.w||1)||pl.h<(k.h||1)))s.append(el('p',{className:'hint',textContent:'Affichée en '+pl.w+' × '+pl.h+' : il faut vider les cases voisines pour l\'agrandir.'}))}
+ const wid=['stat','mix','level','music'].includes(a.type);
+ if(a.type==='airplane')s.append(el('p',{className:'hint',style:'margin-top:0',textContent:'Coupe puis rétablit le réseau du PC. La tablette doit être en USB, et '+(isWin?'Windows demande une confirmation à chaque fois.':'NetworkManager doit être présent.')}));
+ const sw=el('div',{id:'sw'});COLORS.forEach(c=>sw.append(el('button',{title:c,style:'background:'+c,className:c===k.color?'a':'',onclick:()=>{up(()=>k.color=c);side()}})));
+ sw.append(el('input',{type:'color',value:k.color,title:'Autre couleur',oninput:e=>up(()=>k.color=e.target.value,'color')}));
+ s.append(el('div',{className:'fl',style:'margin-bottom:6px'},el('span',{textContent:'Couleur'})),sw);
+ const ic=el('div',{id:'icons'}),q=el('input',{placeholder:'Chercher une icône (en anglais)'}),fill=()=>{ic.textContent='';const f=q.value.trim().toLowerCase(),l=[...Object.keys(BRANDS).map(x=>'si:'+x),...Object.keys(ICONS)].filter(n=>n.includes(f));
+  l.forEach(n=>ic.append(el('button',{title:n.replace('si:',''),innerHTML:iconSVG(n),className:n===k.icon?'a':'',onclick:()=>{up(()=>k.icon=n);fill()}})))};q.oninput=fill;
+ const file=el('input',{type:'file',accept:'image/*',hidden:true,onchange:e=>e.target.files[0]&&image(e.target.files[0],k,up)});
+ const r=el('div',{className:'row'},el('button',{textContent:'Mon image…',onclick:()=>file.click()}),file);
+ if(a.type==='app')r.append(el('button',{textContent:'Logo du programme',onclick:()=>{up(()=>k.icon='app');fill()}}));
+ if(!wid){s.append(field('Icône',q),ic,r);fill()}
+ s.append(el('div',{className:'row',style:'margin-top:20px'},...wid?[]:[el('button',{className:'p',textContent:'Essayer sur le PC',onclick:async()=>{try{await api('test',k);msg('Commande envoyée',true)}catch(e){msg(e.message)}}})],el('button',{textContent:'Dupliquer',onclick:()=>{const fr=place(keys(),deck.cols,deck.rows).filter(x=>!x.k).map(x=>x.i).sort((x,y)=>x-y),i=fr.length?fr[0]:-1;if(i<0)return msg('Aucune case vide sur cette page');change(()=>{keys()[i]={...clone(k),id:nid()};sel=i});side()}}),el('button',{className:'x',textContent:'Supprimer',onclick:drop})));
+}
+function pick(o,v,f){const s=el('select',{onchange:e=>f(e.target.value)});for(const k in o)s.append(el('option',{value:k,textContent:o[k],selected:k===v}));return s}
+function appFields(s,k,up,inp){
+ const a=k.action,box=el('div',{id:'list',hidden:true}),q=el('input',{placeholder:'Chercher parmi les applis du PC'});
+ const set=o=>{up(()=>{k.action={type:'app',...o.a};if(!k.label||k.label===START.app[2])k.label=o.n;k.label=k.label||o.n;if(k.icon==='app-window')k.icon='app'});side()};
+ const fill=()=>{box.hidden=false;box.textContent='';const f=q.value.trim().toLowerCase(),m=n=>n.toLowerCase().includes(f);
+  const w=apps.windows.filter(x=>m(x.title+x.proc)),l=apps.apps.filter(x=>m(x.name));
+  if(w.length)box.append(el('b',{textContent:'Ouvertes en ce moment'}));w.forEach(x=>box.append(el('button',{textContent:x.proc.replace(/\.exe$/i,'')+' : '+x.title,title:x.path,onclick:()=>set({n:x.proc.replace(/\.exe$/i,''),a:{path:x.path,proc:x.proc}})})));
+  if(l.length)box.append(el('b',{textContent:'Installées'}));l.forEach(x=>box.append(el('button',{textContent:x.name,onclick:()=>set({n:x.name,a:{value:x.name,appId:x.id}})})));
+  if(!w.length&&!l.length)box.append(el('b',{textContent:'Rien trouvé. Ouvre l\'appli sur le PC, puis recommence.'}))};
+ q.onfocus=async()=>{if(!box.hidden)return;box.hidden=false;box.textContent='Je cherche les applis…';try{apps=await api('apps');fill()}catch(e){box.textContent=e.message}};q.oninput=()=>apps&&fill();
+ s.append(field('Application : '+(a.path?a.path.split(/[\\/]/).pop():a.value||'à choisir'),q),box);
+ const d=el('details',{className:'fl',open:!!a.path},el('summary',{textContent:'Chemin et options',style:'cursor:pointer;color:#8d9bbb;margin-bottom:8px'}));
+ d.append(field('Programme',inp(a,'path',isWin?'C:\\…\\programme.exe':'/chemin/programme')),field('Options de lancement',inp(a,'args')),field('Processus à ramener devant',inp(a,'proc',isWin?'programme.exe':'classe de la fenêtre')));s.append(d);
+}
+async function image(f,k,up){try{const b=await createImageBitmap(f),n=144,c=el('canvas',{width:n,height:n}),r=Math.min(n/b.width,n/b.height);c.getContext('2d').drawImage(b,(n-b.width*r)/2,(n-b.height*r)/2,b.width*r,b.height*r);const u=c.toDataURL('image/png'),h=nid()+nid();up(()=>{deck.imgs[h]=u;k.icon='img:'+h});side()}catch(e){msg('Cette image ne se lit pas')}}
+
+/* ---- tablette ---- */
+let dlgMode='';
+async function poll(){try{status=await api('status');const s=$('#stat'),c=status.clients,p=status.pending;s.className=p.length?'ask':c.length?'ok':'';
+ s.lastChild.textContent=p.length?'Une tablette demande l\'accès':c.length?'Tablette connectée'+(c[0].usb?' en USB':' en réseau')+(c[0].bat>=0?', '+c[0].bat+' %':''):'Tablette non connectée';
+ const sig=JSON.stringify([status.usb,c,p]);if($('#dlg').open&&dlgMode==='tab'&&sig!==poll.sig)tablet();poll.sig=sig}catch(e){$('#stat').className='';$('#stat').lastChild.textContent='SoftDeck est arrêté'}}
+setInterval(poll,1500);
+const USB={absent:['L\'outil USB n\'est pas installé.','C\'est adb, l\'outil officiel de Google (environ 10 Mo). En l\'installant, tu acceptes sa licence.'],waiting:['Aucune tablette vue sur le câble.','Active le débogage USB : Paramètres, À propos, 7 appuis sur « Numéro de build », puis Options pour les développeurs. Si rien ne change, essaie un autre câble : certains ne font que la charge.'],unauthorized:['La tablette attend ton accord.','Regarde son écran, coche « Toujours autoriser » et valide.'],ready:['Le câble est prêt.','Débrancher ou rebrancher ne demande rien : la tablette passe toute seule du câble au réseau.'],error:['La liaison USB a un souci.','']};
+function tablet(){
+ const d=$('#dlg'),u=status.usb||{},t=USB[u.state]||USB.absent;dlgMode='tab';d.textContent='';d.append(el('h2',{textContent:'Tablette'}));
+ (status.pending||[]).forEach(p=>d.append(el('div',{className:'ask'},el('strong',{textContent:p.code}),el('span',{style:'flex:1',textContent:p.name+' demande l\'accès. Vérifie que le code est le même sur la tablette.'}),...[['Refuser',false,''],['Autoriser',true,'p']].map(([n,ok,c])=>el('button',{textContent:n,className:c,onclick:()=>api('pair',{Code:p.code,Allow:ok}).then(poll,e=>msg(e.message))})))));
+ const busy=(txt,p,done)=>el('button',{className:'p',textContent:txt,onclick:async e=>{const b=e.target;b.disabled=true;b.textContent='En cours…';try{await api(p,{});msg(done,true)}catch(x){msg(x.message)}poll.sig='';poll()}});
+ const s=el('section',{},el('h3',{textContent:'Par câble USB'}),el('p',{textContent:t[0]+' '+(u.detail||t[1])}));
+ if(u.state==='absent')s.append(busy('Installer l\'outil USB','usb/install','Outil USB installé'));
+ if(u.state==='ready')s.append(busy('Installer l\'appli sur la tablette','usb/apk','Appli installée et ouverte'),el('p',{style:'margin-top:10px',textContent:'Ou, dans le navigateur ou FreeKiosk de la tablette :'}),el('code',{textContent:'http://localhost:8787'}));
+ const n=el('section',{},el('h3',{textContent:'Par le réseau'}),el('p',{textContent:'La tablette et le PC doivent être sur le même réseau. Ouvre cette adresse sur la tablette, puis accepte le code ici :'}));
+ (status.lan||[]).forEach(ip=>n.append(el('code',{textContent:'http://'+ip+':'+status.port}),' '));if(!(status.lan||[]).length)n.append(el('p',{textContent:'Ce PC n\'est sur aucun réseau.'}));
+ d.append(s,n,el('form',{method:'dialog'},el('button',{textContent:'Fermer'})));if(!d.open)d.showModal();
+}
+$('#stat').onclick=tablet;$('#dlg').onclose=()=>dlgMode='';
+$('#more').onclick=()=>{
+ const d=$('#dlg');dlgMode='set';d.textContent='';
+ const f=el('input',{type:'file',accept:'.json',hidden:true,onchange:async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||!Array.isArray(j.pages)||!j.pages.length||!j.pages.every(p=>p&&Array.isArray(p.keys)&&p.keys.every(k=>!k||k.action&&k.action.type)))throw 0;change(()=>{deck={theme:'nuit',idle:10,...j,imgs:j.imgs||{},cols:+j.cols||8,rows:+j.rows||4};deck.pages.forEach(p=>{while(p.keys.length<deck.cols*deck.rows)p.keys.push(null)});page=0;sel=-1});side();d.close();msg('Touches importées',true)}catch(x){msg('Ce fichier n\'est pas une sauvegarde SoftDeck')}}});
+ d.append(el('h2',{textContent:'Réglages'}),
+  el('section',{},el('label',{style:'display:flex;gap:10px;align-items:center'},el('input',{type:'checkbox',style:'width:auto',checked:status.autostart,onchange:e=>api('autostart',{On:e.target.checked}).catch(x=>msg(x.message))}),'Lancer SoftDeck au démarrage du PC')),
+  el('section',{},el('h3',{textContent:'Mes touches'}),el('p',{textContent:'Exporte tes touches pour les retrouver sur un autre PC ou sous Linux.'}),el('div',{className:'row'},el('button',{textContent:'Exporter',onclick:()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(deck)],{type:'application/json'})),download:'softdeck-touches.json'});a.click()}}),el('button',{textContent:'Importer…',onclick:()=>f.click()}),f,el('button',{className:'x',textContent:'Remettre les 32 touches de départ',onclick:()=>{change(()=>{deck=clone(defaults);page=0;sel=-1});side();d.close();msg('Remises. « Annuler » revient en arrière.',true)}}))),
+  el('section',{},el('h3',{textContent:'Accès par le réseau'}),el('p',{textContent:'Les tablettes déjà autorisées devront redemander un code.'}),el('button',{className:'x',textContent:'Oublier toutes les tablettes',onclick:()=>api('forget',{}).then(()=>msg('Tablettes oubliées',true),e=>msg(e.message))})),
+  el('form',{method:'dialog'},el('button',{textContent:'Fermer'})));d.showModal();
+};
+(async()=>{try{const r=await api('deck');deck=r.deck;auto=r.auto;defaults=r.defaults;isWin=r.windows;draw();side();poll();setTimeout(loadAuto,3000)}catch(e){msg(e.message)}})();
+</script></body></html>

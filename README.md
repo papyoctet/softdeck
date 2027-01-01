@@ -1,0 +1,89 @@
+# SoftDeck
+
+Transforme une vieille tablette Android en panneau de touches pour piloter un PC Windows ou Linux, par câble USB ou par le réseau.
+
+**[Essayer la démo dans le navigateur](https://papyoctet.github.io/softdeck/demo/)** · **[Télécharger](https://github.com/papyoctet/softdeck/releases/latest)** · [Page du projet](https://papyoctet.github.io/softdeck/)
+
+![Les 32 touches sur la tablette](docs/img/tablette.png)
+
+## Ce que ça fait
+
+- **Des touches à ta façon** : volume, micro, musique, raccourcis clavier, applications, sites, texte, commandes, verrouillage, mode avion. Grille de 2 × 2 à 10 × 6, sur autant de pages que tu veux.
+- **L'état du PC en direct** : processeur, carte graphique, mémoire, réseau et disques.
+- **La musique en cours** : pochette, titre, temps écoulé et commandes Spotify, sans compte à relier.
+- **Un curseur Discord / jeux** : il règle le volume de chaque application, donc il marche avec n'importe quel casque.
+- **Un éditeur sur le PC** : la tablette suit chaque changement aussitôt.
+- **Câble ou réseau** : le câble est préféré, et la tablette passe seule de l'un à l'autre.
+
+![La page PC et son](docs/img/pc-et-son.png)
+![L'éditeur sur le PC](docs/img/editeur.png)
+
+## Ce qui a été testé
+
+| | État |
+|---|---|
+| Windows 11 | Testé |
+| Tablette Android 8.1, en USB et en Wi-Fi | Testé |
+| Linux, Bazzite compris | Pas encore testé sur une vraie machine, les retours sont bienvenus |
+
+L'appli Android demande Android 5.0 ou plus.
+
+## Installer sur le PC
+
+Les fichiers sont dans la [dernière version](https://github.com/papyoctet/softdeck/releases/latest).
+
+**Windows** : range `SoftDeck.exe` dans un dossier fixe et lance-le. Il n'est pas signé, donc Windows peut afficher un avertissement. À la question du pare-feu, autorise seulement les réseaux privés (inutile si tu n'utilises que le câble).
+
+**Linux** :
+
+```sh
+chmod +x softdeck-linux && ./softdeck-linux -install
+```
+
+SoftDeck se range dans `~/.local/bin`, s'ajoute au menu et démarre avec ta session. Pas de sudo.
+
+- Le clavier passe par `/dev/uinput`, ouvert par les règles « steam-devices ». Sans elles, il faut `xdotool` (X11).
+- Un programme Windows (.exe) est lancé avec umu-launcher (Proton), sinon Wine.
+- Si la tablette ne trouve pas le PC en réseau : `sudo firewall-cmd --permanent --add-port=8787/tcp --add-port=8787/udp && sudo firewall-cmd --reload`. Inutile par câble.
+- Pour tout retirer : `systemctl --user disable --now softdeck; rm ~/.local/bin/softdeck ~/.local/share/applications/softdeck.desktop ~/.config/systemd/user/softdeck.service`
+
+L'éditeur s'ouvre dans le navigateur. On le retrouve par l'icône près de l'horloge.
+
+## Relier la tablette
+
+**Par câble**
+
+1. Sur la tablette : Paramètres > À propos > 7 appuis sur « Numéro de build », puis Options pour les développeurs > Débogage USB.
+2. Dans l'éditeur, bouton « Tablette » > « Installer l'outil USB ».
+3. Branche, accepte sur la tablette, puis « Installer l'appli sur la tablette ».
+
+**Par le réseau** : ouvre sur la tablette l'adresse affichée par le bouton « Tablette », et accepte le code sur le PC.
+
+## Bon à savoir
+
+- **Menu de la tablette** : 5 appuis rapides sur l'heure ouvrent les réglages Android, le Wi-Fi et le démarrage direct sur SoftDeck.
+- **Changer de page** : balaye avec deux doigts, ou touche les points en bas.
+- **Changer de PC** : exporte tes touches depuis les Réglages, puis importe-les sur l'autre PC.
+- **Recharge** : sur le port USB d'un PC, une vieille tablette peut ne se recharger qu'écran éteint. SoftDeck éteint donc l'écran quand le PC ne sert plus, et le rallume à ton retour.
+- **Températures** : celle du processeur n'est lue que sous Linux. Celle de la carte graphique l'est aussi sous Windows avec une NVIDIA.
+- **Limite connue** : un onglet de l'éditeur resté ouvert peut réenregistrer d'anciens réglages. Recharge-le avant de modifier.
+
+## Sécurité
+
+L'éditeur ne répond que sur le PC lui-même. En réseau, une tablette doit être acceptée une fois par un code. Les échanges ne sont pas chiffrés : utilise SoftDeck sur un réseau de confiance, ou par câble.
+
+## Construire (notes de l'auteur)
+
+Avec Go : `sh tools/build.sh noapk` crée les programmes Windows et Linux dans `dist/`, avec l'appli Android déjà fournie dans `web/softdeck.apk`.
+
+`sh tools/build.sh` reconstruit aussi l'appli Android (paquets listés dans `tools/apk.sh`). La clé de signature `android/softdeck.jks` n'est pas dans le dépôt. Sans elle, une nouvelle clé est créée, et la tablette refuse la mise à jour tant que l'ancienne appli est installée.
+
+`python3 tools/demo.py docs/demo` reconstruit la démo.
+
+## Licence
+
+Tous droits réservés. Tu peux télécharger et utiliser SoftDeck gratuitement pour ton usage personnel. Le code est visible, mais il faut l'accord de l'auteur pour le réutiliser, le modifier ou le redistribuer : voir [LICENSE](LICENSE).
+
+## Crédits
+
+Icônes : [Lucide](https://lucide.dev) (ISC) et [Simple Icons](https://simpleicons.org) (CC0). Police : Barlow Semi Condensed (OFL). Détail des composants : [LICENCES-TIERS.txt](LICENCES-TIERS.txt). Les logos et les marques appartiennent à leurs propriétaires. Projet personnel, sans lien avec eux.

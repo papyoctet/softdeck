@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoftDeck en démo</title>
+<meta name="claude:search" content="Démo interactive de SoftDeck, un panneau de 32 touches sur tablette qui pilote un PC. On appuie sur les touches, on balaye à deux doigts entre les pages, on contrôle Spotify avec sa pochette, on bouge le curseur de volume Discord et jeux, et on modifie les touches dans l'éditeur. Interface sombre bleu nuit avec icônes lumineuses, proche d'un Stream Deck.">
+<link rel="stylesheet" href="font.css">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{color-scheme:dark;margin:0;background:#070b16;color:#e9eefb;font:500 17px/1.4 Barlow,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 18px}
+h1{font-size:24px;font-weight:600;line-height:1.05;margin:0}
+nav{display:flex;border:1px solid #2b395e;border-radius:12px;overflow:hidden}
+nav button{font:600 17px Barlow,"Segoe UI",sans-serif;min-height:44px;padding:0 18px;border:0;background:none;color:#a9b5d1;cursor:pointer}
+nav button[aria-pressed=true]{background:#4d8dff;color:#04102b}
+nav button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#log{flex:1 1 260px;color:#a9b5d1}#log b{color:#e9eefb;font-weight:600}
+main{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 14px 6px}
+iframe{border:0;display:block;background:#070b16}
+#tab{width:min(100%,calc((100vh - 150px)*1.66));aspect-ratio:1280/772;border:10px solid #000;border-radius:22px;flex:none;box-shadow:0 0 0 1px #2b395e}
+#ed{width:100%;height:100%;border-radius:14px}
+[hidden]{display:none!important}
+footer{flex:none;padding:6px 18px 12px;color:#8d9bbb;font-size:15px}
+</style></head><body>
+<header><h1>SoftDeck</h1><nav aria-label="Vue"><button id="b-tab" aria-pressed="true">Tablette</button><button id="b-ed" aria-pressed="false">Éditeur sur PC</button></nav>
+<div id="log" role="status">Appuie sur une touche, ou change de page : deux doigts sur un écran tactile, glisser à la souris, ou les points en bas.</div></header>
+<main><iframe id="tab" sandbox="allow-scripts" src="tablette.html" title="Écran de la tablette"></iframe><iframe id="ed" sandbox="allow-scripts" src="editeur.html" title="Éditeur de touches" hidden></iframe></main>
+<footer>Démo : aucune commande n'est envoyée à un PC. Les mesures et la musique sont des exemples.</footer>
+<script src="deck-data.js"></script>
+<script>
+{
+ const $=i=>document.getElementById(i),tab=$('tab'),ed=$('ed');let deck=null;
+ try{deck=JSON.parse(localStorage.getItem('softdeck-demo'))}catch(e){}
+ /* Touches gardées avant la tuile Spotify : on l'ajoute sans perdre le reste. */
+ if(deck&&!deck.pages.some(p=>p.keys.some(k=>k&&k.action.type==='music'))){
+  let seen=false;try{seen=!!localStorage.getItem('softdeck-demo-spotify');localStorage.setItem('softdeck-demo-spotify','1')}catch(e){}
+  if(!seen){const n=DEMO_DECK.pages[1],i=deck.pages.findIndex(p=>p.id==='pc'),sig=p=>p.keys.map(k=>k&&k.action.type+(k.action.value||'')).filter(Boolean).sort().join();
+   if(i>=0&&sig(deck.pages[i])===sig({keys:n.keys.filter(k=>!k||k.action.type!=='music')}))deck.pages[i]=n;else deck.pages.push({...n,id:'spotify',name:'Spotify'})}
+ }
+ /* Écran étroit : on garde la vraie taille de la tablette et on réduit l'image entière. */
+ const fit=()=>{const w=document.querySelector('main').clientWidth-28,z=w<760?w/960:0;tab.style.cssText=z?`width:960px;transform:scale(${z});margin:0 ${(w-960)/2}px`:''};
+ fit();addEventListener('resize',fit);
+ const show=e=>{ed.hidden=!e;tab.hidden=e;$('b-ed').setAttribute('aria-pressed',e);$('b-tab').setAttribute('aria-pressed',!e);$('log').textContent=e?'Modifie une touche : la tablette suit aussitôt.':'Appuie sur une touche, ou change de page : deux doigts sur un écran tactile, glisser à la souris, ou les points en bas.'};
+ $('b-tab').onclick=()=>show(false);$('b-ed').onclick=()=>show(true);
+ addEventListener('message',e=>{
+  const d=e.data;if(!d||e.source!==tab.contentWindow&&e.source!==ed.contentWindow)return;
+  if(d.sd==='ready'&&deck)e.source.postMessage({sd:'deck',deck},'*');
+  if(d.sd==='deck'){deck=d.deck;try{localStorage.setItem('softdeck-demo',JSON.stringify(deck))}catch(x){}tab.contentWindow.postMessage({sd:'deck',deck},'*')}
+  if(d.sd==='log'){const b=document.createElement('b');b.textContent=d.m;$('log').replaceChildren('Sur ton PC : ',b)}
+ });
+}
+</script></body></html>

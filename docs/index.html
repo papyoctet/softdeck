@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoftDeck : ta vieille tablette pilote ton PC</title>
+<meta name="description" content="SoftDeck transforme une vieille tablette Android en panneau de touches pour piloter un PC Windows ou Linux, par câble USB ou par le réseau.">
+<meta property="og:title" content="SoftDeck"><meta property="og:description" content="Ta vieille tablette Android pilote ton PC."><meta property="og:image" content="https://papyoctet.github.io/softdeck/img/tablette.png">
+<link rel="stylesheet" href="demo/font.css">
+<style>
+*{box-sizing:border-box}
+body{color-scheme:dark;margin:0;background:#070b16;color:#e9eefb;font:500 19px/1.55 Barlow,"Segoe UI",sans-serif}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+a{color:#8db6ff}a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.05;margin:0 0 16px;font-weight:600;max-width:14ch}
+h2{font-size:32px;line-height:1.15;margin:0 0 20px;font-weight:600}h3{font-size:22px;margin:0 0 4px;font-weight:600}
+p{margin:0 0 14px;max-width:62ch}.m{color:#a9b5d1}
+header.w{padding-block:64px 36px}section.w{padding-block:48px}section+section.w{padding-top:20px}
+.b{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 12px}
+.b a{padding:12px 22px;border-radius:12px;border:1px solid #3a4b7a;color:#e9eefb;text-decoration:none;font-weight:600}
+.b a.p{background:#4d8dff;border-color:#4d8dff;color:#04102b}.b a:hover{border-color:#e9eefb}
+img{display:block;width:100%;height:auto;border:10px solid #000;border-radius:22px;box-shadow:0 0 0 1px #2b395e}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 40px}.g p{color:#a9b5d1}
+ol{padding-left:24px;max-width:62ch}li{margin:0 0 10px}
+footer{border-top:1px solid #2b395e;padding:26px 0 50px;color:#a9b5d1;font-size:16px}
+</style></head><body>
+<header class="w"><h1>Ta vieille tablette pilote ton PC</h1>
+<p class="m">SoftDeck affiche des touches sur une tablette Android : son, musique, applications, raccourcis. Elle se relie à Windows ou Linux, par câble USB ou par le réseau.</p>
+<div class="b"><a class="p" href="https://github.com/papyoctet/softdeck/releases/latest/download/SoftDeck.exe">Télécharger pour Windows</a><a href="https://github.com/papyoctet/softdeck/releases/latest/download/softdeck-linux">Télécharger pour Linux</a><a href="demo/">Essayer la démo</a></div>
+<p class="m">L'appli de la tablette est incluse dans le programme. La démo ne demande aucune installation.</p></header>
+<div class="w"><a href="demo/"><img src="img/tablette.png" width="1280" height="752" alt="Écran de la tablette : 32 touches pour le son, la musique, les applications et les raccourcis"></a></div>
+<section class="w"><h2>Ce que tu peux faire</h2><div class="g">
+<div><h3>Lancer et raccourcir</h3><p>Ouvre une application, un site ou une commande, ou envoie un raccourci clavier.</p></div>
+<div><h3>Régler le son</h3><p>Volume, micro, et un curseur pour équilibrer Discord et les jeux avec n'importe quel casque.</p></div>
+<div><h3>Suivre la musique</h3><p>Pochette, titre et commandes de Spotify, sans compte à relier.</p></div>
+<div><h3>Surveiller le PC</h3><p>Processeur, carte graphique, mémoire, réseau et disques en direct.</p></div>
+<div><h3>Tout modifier</h3><p>L'éditeur s'ouvre sur le PC, et la tablette suit chaque changement aussitôt.</p></div>
+<div><h3>Brancher ou non</h3><p>Le câble est préféré. S'il est débranché, la tablette passe seule sur le réseau.</p></div>
+</div></section>
+<section class="w"><img src="img/pc-et-son.png" width="1280" height="752" loading="lazy" alt="Page PC et son : musique en cours, processeur, carte graphique, mémoire, réseau, disques et volume"></section>
+<section class="w"><h2>Installer</h2><ol>
+<li>Lance SoftDeck sur le PC. L'éditeur s'ouvre dans ton navigateur. Le programme n'est pas signé, donc Windows peut afficher un avertissement.</li>
+<li>Active le débogage USB sur la tablette, puis branche-la.</li>
+<li>Dans l'éditeur, ouvre « Tablette », installe l'outil USB, puis l'appli sur la tablette.</li></ol>
+<p>Sans câble, ouvre sur la tablette l'adresse affichée par le bouton « Tablette ». Les étapes détaillées sont dans <a href="https://github.com/papyoctet/softdeck#readme">la notice</a>.</p></section>
+<section class="w"><img src="img/editeur.png" width="1440" height="860" loading="lazy" alt="Éditeur sur le PC : grille de touches à gauche, réglages de la touche à droite"></section>
+<section class="w"><h2>Avant de commencer</h2>
+<p>Testé sous Windows 11 avec une tablette Android 8.1. L'appli demande Android 5.0 ou plus. La version Linux n'a pas encore été essayée sur une vraie machine : <a href="https://github.com/papyoctet/softdeck/issues">les retours sont bienvenus</a>.</p>
+<p>En réseau, chaque tablette doit être acceptée par un code. Les échanges ne sont pas chiffrés : utilise un réseau de confiance, ou le câble.</p></section>
+<footer><div class="w"><a href="https://github.com/papyoctet/softdeck">Code source sur GitHub</a>. Gratuit pour un usage personnel, tous droits réservés. Les logos et les marques appartiennent à leurs propriétaires. Projet personnel, sans lien avec eux.</div></footer>
+</body></html>
