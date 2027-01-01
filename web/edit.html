@@ -72,8 +72,13 @@ for(let i=0;i<40;i++){const w=(a,b)=>Math.round(a+b*Math.sin(i/3)+b*.6*Math.sin(
 let last='';
 /* change(fn) : modifie, garde de quoi annuler, enregistre */
 function change(fn,merge){const now=Date.now();if(!(merge&&merge===last&&now-change.t<1200)){hist.push(clone(deck));if(hist.length>60)hist.shift()}last=merge||'';change.t=now;fn();$('#undo').disabled=false;draw();save()}
-function save(){$('#saved').textContent='Enregistrement…';clearTimeout(timer);timer=setTimeout(async()=>{try{await api('deck',deck);$('#saved').textContent='Enregistré';setTimeout(loadAuto,900)}catch(e){$('#saved').textContent='Non enregistré';msg('Non enregistré : '+e.message)}},350)}
+function save(){$('#saved').textContent='Enregistrement…';clearTimeout(timer);timer=setTimeout(async()=>{try{await api('deck',deck);timer=0;$('#saved').textContent='Enregistré';setTimeout(loadAuto,900)}catch(e){$('#saved').textContent='Non enregistré';msg('Non enregistré : '+e.message)}},350)}
 async function loadAuto(){try{auto=(await api('deck')).auto;draw()}catch(e){}}
+/* Un éditeur resté ouvert reprend les réglages du PC quand on y revient, au lieu d'y remettre les anciens. */
+async function resync(){if(!deck||timer||document.hidden||$('#dlg').open)return;try{const r=await api('deck');if(timer||JSON.stringify(r.deck)===JSON.stringify(deck))return;deck=r.deck;auto=r.auto;hist=[];$('#undo').disabled=true;page=Math.min(page,deck.pages.length-1);draw();side()}catch(e){}}
+addEventListener('focus',resync);document.addEventListener('visibilitychange',resync);
+/* Déplace une page ; la première est celle que la tablette montre au démarrage. */
+function movePage(from,to){if(from===to||to<0||to>=deck.pages.length)return;const cur=deck.pages[page];change(()=>{deck.pages.splice(to,0,deck.pages.splice(from,1)[0]);page=deck.pages.indexOf(cur)})}
 function undo(){if(!hist.length)return;deck=hist.pop();page=Math.min(page,deck.pages.length-1);last='';$('#undo').disabled=!hist.length;draw();side();save()}
 $('#undo').onclick=undo;
 addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}if(e.key==='Delete'&&cur()&&document.activeElement.closest('#grid'))drop()});
@@ -81,9 +86,11 @@ function drop(){change(()=>keys()[sel]=null);side()}
 
 function draw(){
  const t=$('#tabs');t.textContent='';
- deck.pages.forEach((p,i)=>t.append(el('button',{textContent:p.name||'Page '+(i+1),className:i===page?'a':'',onclick:()=>{if(i===page)rename();else{page=i;sel=-1;draw();side()}},title:i===page?'Cliquer pour renommer':''})));
+ deck.pages.forEach((p,i)=>t.append(el('button',{textContent:p.name||'Page '+(i+1),className:i===page?'a':'',draggable:deck.pages.length>1,
+  ondragstart:e=>{e.dataTransfer.setData('text/plain','p'+i);e.dataTransfer.effectAllowed='move'},ondragover:e=>e.preventDefault(),
+  ondrop:e=>{e.preventDefault();const m=/^p(\d+)$/.exec(e.dataTransfer.getData('text/plain'));if(m)movePage(+m[1],i)},onclick:()=>{if(i===page)rename();else{page=i;sel=-1;draw();side()}},title:i===page?'Cliquer pour renommer':''})));
  t.append(el('button',{textContent:'+ Page',onclick:()=>{change(()=>{deck.pages.push({id:nid(),name:'Page '+(deck.pages.length+1),keys:Array(deck.cols*deck.rows).fill(null)});page=deck.pages.length-1;sel=-1});side()}}));
- if(deck.pages.length>1)t.append(el('span',{className:'sp'}),el('button',{className:'x',textContent:'Supprimer cette page',onclick:()=>{change(()=>{deck.pages.splice(page,1);page=0;sel=-1});side()}}));
+ if(deck.pages.length>1)t.append(el('span',{className:'sp'}),el('button',{textContent:'← Avancer la page',disabled:page===0,onclick:()=>movePage(page,page-1)}),el('button',{textContent:'Reculer la page →',disabled:page===deck.pages.length-1,onclick:()=>movePage(page,page+1)}),el('button',{className:'x',textContent:'Supprimer cette page',onclick:()=>{change(()=>{deck.pages.splice(page,1);page=0;sel=-1});side()}}));
  for(const k of['theme','cols','rows','idle'])if(document.activeElement!==$('#'+k))$('#'+k).value=deck[k];
  const s=$('#screen'),b=$('#stage').getBoundingClientRect(),r=1.6,w=Math.min(b.width,b.height*r);
  s.className='th-'+deck.theme;s.style.width=w+'px';s.style.height=w/r+'px';

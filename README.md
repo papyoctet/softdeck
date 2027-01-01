@@ -14,7 +14,7 @@ Transforme une vieille tablette Android en panneau de touches pour piloter un PC
 - **L'état du PC en direct** : processeur, carte graphique, mémoire, réseau et disques.
 - **La musique en cours** : pochette, titre, temps écoulé et commandes Spotify, sans compte à relier.
 - **Un curseur Discord / jeux** : il règle le volume de chaque application, donc il marche avec n'importe quel casque.
-- **Un éditeur sur le PC** : la tablette suit chaque changement aussitôt.
+- **Un éditeur sur le PC** : touches et pages se déplacent, et la tablette suit chaque changement aussitôt.
 - **Câble ou réseau** : le câble est préféré, et la tablette passe seule de l'un à l'autre.
 
 ![La page PC et son](docs/img/pc-et-son.png)
@@ -69,11 +69,13 @@ L'éditeur s'ouvre dans le navigateur. On le retrouve par l'icône près de l'ho
 - **Changer de PC** : exporte tes touches depuis les Réglages, puis importe-les sur l'autre PC.
 - **Recharge** : sur le port USB d'un PC, une vieille tablette peut ne se recharger qu'écran éteint. SoftDeck éteint donc l'écran quand le PC ne sert plus, et le rallume à ton retour. Sous Linux, il affiche seulement l'heure sur fond noir : l'écran ne s'éteint complètement que lorsque SoftDeck ou le PC est arrêté.
 - **Températures** : celle du processeur n'est lue que sous Linux. Celle de la carte graphique l'est aussi sous Windows avec une NVIDIA.
-- **Limite connue** : un onglet de l'éditeur resté ouvert peut réenregistrer d'anciens réglages. Recharge-le avant de modifier.
+- **Câble bloqué** : sur certaines tablettes, le débogage USB cesse parfois de répondre. SoftDeck passe alors sur le réseau, puis l'appli relance le débogage USB au bout de 30 secondes environ. Cette relance a été testée sur une tablette simulée, pas encore sur une vraie.
 
 ## Sécurité
 
 L'éditeur ne répond que sur le PC lui-même. En réseau, une tablette doit être acceptée une fois par un code. Les échanges ne sont pas chiffrés : utilise SoftDeck sur un réseau de confiance, ou par câble.
+
+Quand tu installes l'appli par câble, SoftDeck lui donne l'autorisation Android `WRITE_SECURE_SETTINGS`, qui permet de modifier des réglages protégés. L'appli s'en sert seulement pour couper et remettre le débogage USB quand le câble se bloque. Installée autrement, elle fonctionne sans cette relance automatique. Pour la retirer : `adb shell pm revoke fr.softdeck android.permission.WRITE_SECURE_SETTINGS`.
 
 ## Construire (notes de l'auteur)
 

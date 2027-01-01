@@ -50,6 +50,7 @@ public class Main extends Activity {
         setContentView(root);
         makeWeb();
         search();
+        guardCable();
     }
 
     void makeWeb() {
@@ -151,8 +152,17 @@ public class Main extends Activity {
     /** Renvoie {hôte:port, jeton} ou null. */
     String[] find() {
         if (ping("127.0.0.1:" + PORT, 700) != null) return new String[]{"127.0.0.1:" + PORT, ""};
-        JSONObject pcs;
-        try { pcs = new JSONObject(prefs.getString("pcs", "{}")); } catch (JSONException e) { pcs = new JSONObject(); }
+        JSONObject pcs = pcs();
+        String[] f = lan(pcs);
+        return f != null ? f : broadcast(pcs);
+    }
+
+    JSONObject pcs() {
+        try { return new JSONObject(prefs.getString("pcs", "{}")); } catch (JSONException e) { return new JSONObject(); }
+    }
+
+    /** Un PC connu qui répond sur le réseau. */
+    static String[] lan(JSONObject pcs) {
         for (Iterator<String> it = pcs.keys(); it.hasNext(); ) {
             String id = it.next();
             JSONObject p = pcs.optJSONObject(id);
@@ -162,7 +172,56 @@ public class Main extends Activity {
                 if (id.equals(ping(h, 700))) return new String[]{h, p.optString("token")};
             }
         }
-        return broadcast(pcs);
+        return null;
+    }
+
+    // ---- câble muet ----
+
+    /**
+     * Le service de débogage de certaines tablettes se bloque : le câble est branché, le PC répond
+     * sur le réseau, mais plus rien ne passe par l'USB. Le relancer évite de débrancher le câble.
+     * Il faut l'autorisation WRITE_SECURE_SETTINGS, donnée par SoftDeck en installant l'appli par USB.
+     */
+    void guardCable() {
+        new Thread() { public void run() {
+            if (prefs.getBoolean("adbOff", false)) adb(1); // coupé au mauvais moment : on rétablit
+            int bad = 0, tries = 0;
+            long next = 0;
+            while (!isFinishing()) {
+                SystemClock.sleep(10000);
+                if (!front || !configured()) { bad = 0; continue; }
+                if (ping("127.0.0.1:" + PORT, 1500) != null) {
+                    bad = 0;
+                    if (tries > 0 && SystemClock.elapsedRealtime() > next) tries = 0;
+                    if (!prefs.getBoolean("cable", false)) prefs.edit().putBoolean("cable", true).apply();
+                    continue;
+                }
+                if (!prefs.getBoolean("cable", false) || ++bad < 3 || SystemClock.elapsedRealtime() < next || lan(pcs()) == null) continue;
+                if (!adb(0)) return; // pas l'autorisation
+                SystemClock.sleep(2000);
+                adb(1);
+                bad = 0;
+                next = SystemClock.elapsedRealtime() + (tries++ == 0 ? 120000 : 1800000);
+            }
+        }}.start();
+    }
+
+    /** Vrai si un PC, et pas un simple chargeur, est au bout du câble. */
+    boolean configured() {
+        Intent i = registerReceiver(null, new IntentFilter("android.hardware.usb.action.USB_STATE"));
+        return i != null && i.getBooleanExtra("connected", false) && i.getBooleanExtra("configured", false) && i.getBooleanExtra("adb", false);
+    }
+
+    boolean adb(int on) {
+        try {
+            if (on == 0) prefs.edit().putBoolean("adbOff", true).commit();
+            Settings.Global.putInt(getContentResolver(), Settings.Global.ADB_ENABLED, on);
+            if (on == 1) prefs.edit().putBoolean("adbOff", false).commit();
+            return true;
+        } catch (SecurityException e) {
+            prefs.edit().putBoolean("adbOff", false).commit();
+            return false;
+        }
     }
 
     static String ping(String h, int ms) {

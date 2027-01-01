@@ -30,7 +30,7 @@ const defaultPort = 8787
 var web embed.FS
 
 type Server struct {
-	away    bool // lu et écrit par poll seulement
+	away  bool // lu et écrit par poll seulement
 	store *Store
 	port  int
 	usb   *usbLink
@@ -315,6 +315,7 @@ func (c *conn) raw(b []byte) {
 	select {
 	case c.out <- b:
 	default: // client bloqué : on coupe, il se reconnectera
+		log.Print("liaison : la tablette ne lit plus, coupure")
 		c.ws.Close()
 	}
 }
@@ -389,6 +390,11 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 	s.clients[c] = true
 	s.mu.Unlock()
 
+	link, start := "réseau", time.Now()
+	if c.usb {
+		link = "USB"
+	}
+	log.Printf("liaison : début %s", link)
 	done := make(chan struct{})
 	go func() {
 		defer ws.Close()
@@ -449,7 +455,8 @@ func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 			Bat int     `json:"bat"`
 			V   int     `json:"v"`
 		}
-		if ws.ReadJSON(&m) != nil {
+		if err := ws.ReadJSON(&m); err != nil {
+			log.Printf("liaison : fin %s après %s : %v", link, time.Since(start).Round(time.Second), err)
 			return
 		}
 		switch m.T {

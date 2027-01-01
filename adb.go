@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"os"
@@ -62,6 +63,9 @@ func (u *usbLink) bin() string {
 
 func (u *usbLink) set(state, detail string, serials []string) {
 	u.mu.Lock()
+	if u.state != state || u.detail != detail {
+		log.Printf("câble : %s %s", state, detail)
+	}
 	u.state, u.detail, u.serials = state, detail, serials
 	u.mu.Unlock()
 }
@@ -197,6 +201,8 @@ func (u *usbLink) apply(list string) {
 			} else {
 				ok = append(ok, f[0])
 			}
+		case "offline":
+			detail = "bloqué : Android ne répond plus par le câble"
 		case "unauthorized", "authorizing":
 			if len(ok) == 0 {
 				state = "unauthorized"
@@ -352,6 +358,10 @@ func (u *usbLink) installAPK(apk []byte) error {
 	}
 	if o, err := run("install", "-r", p); err != nil || strings.Contains(o, "Failure") {
 		return fmt.Errorf("installation refusée : %s", o)
+	}
+	// Permet à l'appli de relancer le débogage USB quand il se bloque. Sans elle, il faut rebrancher le câble.
+	if o, err := run("shell", "pm", "grant", "fr.softdeck", "android.permission.WRITE_SECURE_SETTINGS"); err != nil || o != "" {
+		log.Printf("câble : relance automatique indisponible : %s", o)
 	}
 	if o, err := run("shell", "am", "start", "-n", "fr.softdeck/.Main"); err != nil {
 		return fmt.Errorf("installée, mais pas ouverte : %s", o)
